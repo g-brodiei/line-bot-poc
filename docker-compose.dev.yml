@@ -1,0 +1,31 @@
+# Local Development Infrastructure
+# Runs PostgreSQL in a container
+# while your Python app runs locally on the host machine
+#
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.dev.yml down
+
+services:
+  db:
+    image: postgres:16
+    container_name: line_bot_poc_db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: line_bot_poc
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d line_bot_poc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres-data:
